@@ -92,8 +92,20 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}a.lnk{backgrou
 #qr img,#qr canvas{display:block}
 .help{background:light-dark(#eef3ff,#16233a);border-color:light-dark(#cfdcff,#2a3c5e)}
 .help ol{margin:6px 0 0;padding-left:20px}
+.tr{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;cursor:pointer}.tr img{width:84px;height:84px;object-fit:cover;border-radius:10px}.tr b{font-size:16.5px}
+.free{display:inline-block;background:var(--ok);color:#fff;font-size:12.5px;font-weight:800;border-radius:6px;padding:1px 7px}.tag.free{background:var(--ok);color:#fff;border-color:var(--ok)}
+.st.ok{background:var(--ok);color:#fff}
+.trhero{position:relative;margin-top:10px}.trhero img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:16px;display:block}.trhero .free{position:absolute;left:12px;top:12px;font-size:15px;padding:4px 12px}
+.rules{margin:0;padding-left:20px}.rules li{margin:5px 0}
+.agree{gap:10px;align-items:flex-start;margin-top:14px;font-weight:400}.agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
+.win{border:2px solid var(--ok)}
+.lnkb{border:0;background:none;color:var(--hot);font:inherit;font-weight:700;padding:0;min-height:32px}
+.bd b{display:block;font-size:16.5px}
+#map{height:240px;border-radius:14px;overflow:hidden;background:var(--line);z-index:0}
+.pin span{display:inline-block;transform:translate(-50%,-100%);background:var(--hot);color:#fff;font:800 13px/1 "Noto Sans TC",system-ui,sans-serif;padding:7px 10px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px #0005}
+.help summary{font-weight:800;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script></head><body>
 <div class="test">測試版：店家、商品、價格、券都是測試用的資料，不會真的下單或收費</div>
 <header><span><b>台灣店家地圖</b> <small>SHOP MAP</small></span>
 <div class="role" id="role"><button data-r="c">客人</button><button data-r="b">店家</button><button data-r="p">平台</button></div></header>
@@ -103,11 +115,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}a.lnk{backgrou
 <script>
 {
 const SHOPS={
- elle:{name:'艾莉髮妝美學',area:'台中 北區',cat:'美容',logo:'img/el_logo.jpg',hero:'img/el_hero.jpg',
+ elle:{name:'艾莉髮妝美學',area:'台中 北區',cat:'美容',addr:'台中市北區德化街332號',lat:24.1546,lng:120.6789,logo:'img/el_logo.jpg',hero:'img/el_hero.jpg',
   items:[{id:'e1',n:'約會妝',p:1200,img:'img/el_hero.jpg'},{id:'e2',n:'霧眉',p:4800,img:'img/el_brow.jpg'},{id:'e3',n:'新秘髮型',p:1800,img:'img/el_curl.jpg'}]},
- chux:{name:'初享甜品店',area:'台中 西區',cat:'甜點',logo:'img/cx_logo.jpg',hero:'img/cx_hero.jpg',
+ chux:{name:'初享甜品店',area:'台中 西區',cat:'甜點',addr:'台中市西區模範街29號',lat:24.1495679,lng:120.666342,logo:'img/cx_logo.jpg',hero:'img/cx_hero.jpg',
   items:[{id:'c1',n:'熊熊雞蛋糕',p:60,img:'img/cx_hero.jpg'},{id:'c2',n:'巴斯克蛋糕 6 吋',p:520,img:'img/cx_basque.jpg'},{id:'c3',n:'手工餅乾',p:150,img:'img/cx_cookie.jpg'}]},
- band:{name:'板凳麵',area:'新北 板橋',cat:'小吃',logo:'img/bd_logo.jpg',hero:'img/bd_hero.jpg',
+ band:{name:'板凳麵',area:'新北 板橋',cat:'小吃',addr:'新北市板橋區僑中一街125巷1號',lat:25.0213,lng:121.4553,logo:'img/bd_logo.jpg',hero:'img/bd_hero.jpg',
   items:[{id:'b1',n:'招牌牛肉麵',p:180,img:'img/bd_hero.jpg'},{id:'b2',n:'板凳乾麵',p:70,img:'img/bd_dry.jpg'},{id:'b3',n:'牛肉捲餅',p:110,img:'img/bd_roll.jpg'}]}};
 const RANK=[{title:'台中 必去好店',note:'SHOP MAP 編輯實際走訪後挑選',shops:['elle','chux']},{title:'新北板橋 老店',note:'開店多年、在地人常去',shops:['band']}];
 const badge=k=>{for(const r of RANK){const i=r.shops.indexOf(k);if(i>=0)return `${r.title} 第 ${i+1} 名`}return ''};
@@ -122,6 +134,10 @@ const START=()=>({role:'c',view:'home',shop:null,tab:'cp',user:null,saved:[],car
   {id:'k2',shop:'elle',title:'霧眉 9 折',pct:10,min:3000,left:10},
   {id:'k3',shop:'chux',title:'滿 300 折 50',amt:50,min:300,left:50},
   {id:'k4',shop:'band',title:'滿 200 折 20',amt:20,min:200,left:99}],
+ trials:[
+  {id:'t1',shop:'chux',item:'巴斯克蛋糕 6 吋',img:'img/cx_basque.jpg',worth:520,spots:3,cons:50,ends:'1/15',ent:[1,2,3,4].map(i=>({n:'測試會員'+i}))},
+  {id:'t2',shop:'elle',item:'約會妝',img:'img/el_hero.jpg',worth:1200,spots:1,cons:100,ends:'1/20',ent:[1,2].map(i=>({n:'測試會員'+i}))}],
+ bday:{elle:{on:true,amt:200,min:0},chux:{on:true,amt:60,min:0},band:{on:true,amt:30,min:0}},bdGot:{},loc:null,nf:'全部',nc:false,
  mine:[],orders:[],spend:[],seq:1,views:{},joins:{},invj:{},reviews:[],inv:null,scanFrom:null,rv:null});
 const KEY='smproto1';
 let S;try{S=JSON.parse(localStorage[KEY])}catch(e){}
@@ -143,6 +159,7 @@ function addSpend(shop,amt,src,code){
  const n=Math.floor((before+amt)/REWARD.every)-Math.floor(before/REWARD.every);
  for(let i=0;i<n;i++){S.mine.push({code:mkCode(shop),cid:'reward',shop,title:`累積回饋 ${REWARD.val} 元`,amt:REWARD.val,min:0,used:false,at:now()});}
  if(n)toast(`累積滿 ${nt(REWARD.every)}，送你 ${n} 張 ${REWARD.val} 元券`);
+ if(S.user)giveBday();
 }
 function claim(cid){
  if(!S.user){S.back=S.shop;go('me');toast('先登入會員才能領券');return}
@@ -163,7 +180,9 @@ function check(code,shop,sub){
 
 /* ---------- 客人 ---------- */
 function vHome(){
- return `<div class="card help"><b>怎麼測（客人）</b><ol><li>到「會員」用手機號登入（隨便打，不會發簡訊）</li><li>點一家店 → 領券 → 選商品，輸入折扣碼下單</li><li>上面切到「店家」，確認訂單或輸入折扣碼核銷</li><li>切回「客人」→「會員」看累積消費和紀錄</li><li>店家端有「門口立牌」QR，用另一支手機掃就是真的掃碼加入</li></ol></div>
+ return `<details class="card help"><summary>怎麼測試（點開看步驟）</summary><ol><li>到「會員」用手機號登入（隨便打，不會發簡訊）</li><li>點一家店 → 領券 → 選商品，輸入折扣碼下單</li><li>上面切到「店家」，確認訂單或輸入折扣碼核銷</li><li>切回「客人」→「會員」看累積消費和紀錄</li><li>店家端有「門口立牌」QR，用另一支手機掃就是真的掃碼加入</li><li><b>免費體驗：</b>下面挑一個報名 → 切到「店家」按「現在開獎」→ 回「會員 → 免費體驗」看結果</li><li><b>附近有券：</b>底下「附近」，用你的位置或選台中車站</li><li><b>生日禮：</b>「會員 → 我的券」選生日月份，收藏過的店會送生日禮</li></ol></details>
+ ${(()=>{const ts=S.trials.filter(t=>live(t.shop)&&!t.drawn);return ts.length?`<h2 class="sec">免費體驗 <span class="mute" style="font-weight:400">報名抽招待</span></h2>`+ts.map(trCard).join(''):''})()}
+ <button class="card row" data-go="near" style="width:100%;text-align:left;border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer"><span><b style="font-size:16.5px">📍 附近有券</b><br><span class="mute">看離你最近、現在有優惠的店</span></span><span class="mute" style="margin-left:auto">›</span></button>
  <h2 class="sec">SHOP MAP 推薦榜</h2><p class="mute" style="margin:-4px 2px 10px">測試用榜單</p>`+RANK.map(r=>`<div class="card"><b style="font-size:17px">${r.title}</b><p class="mute">${r.note}</p>${r.shops.map((k,i)=>`<div class="item" data-shop="${k}" style="cursor:pointer"><span class="rk">${i+1}</span><div><b>${SHOPS[k].name}</b><div class="mute">${SHOPS[k].area}・${SHOPS[k].cat}</div></div><span class="mute">›</span></div>`).join('')}</div>`).join('')+`
  <h2 class="sec">附近好店</h2>`+Object.entries(SHOPS).map(([k,s])=>{
   const cs=live(k)?S.coupons.filter(c=>c.shop===k&&c.left>0):[];
@@ -184,6 +203,8 @@ function vShop(){
  <div class="hero" style="margin-top:10px"><img src="${s.hero}" alt=""><div><img class="lg" src="${s.logo}" alt=""><span><h2>${s.name}</h2><span>${s.area}</span></span><button class="heart" data-save="${k}" style="margin-left:auto;color:#fff" aria-label="收藏">${S.saved.includes(k)?'♥':'♡'}</button></div></div>
  ${S.scanFrom===k&&!S.user?`<div class="card help"><b>歡迎光臨 ${s.name}！</b><p>你是掃門口 QR 進來的。加入會員就自動送你這家店的新客券。</p><button class="btn" data-go="me" style="margin-top:8px">加入會員領券</button></div>`:''}
  <div class="row" style="flex-wrap:wrap;margin-bottom:4px">${badge(k)?`<span class="bdg">${badge(k)}</span>`:''}<a class="btn s lnk" href="${lineShare(s.name+'｜在台灣店家地圖領優惠券 '+base()+'#scan-'+k)}" target="_blank" rel="noopener" style="margin-left:auto">分享到 LINE</a></div>
+ ${trOf(k).filter(t=>!t.drawn).length?`<h2 class="sec">免費體驗</h2>`+trOf(k).filter(t=>!t.drawn).map(trCard).join(''):''}
+ ${live(k)&&S.bday[k].on?`<p class="card" style="margin-top:10px">🎂 <b>壽星福利</b>：生日月送 ${S.bday[k].amt} 元券<br><span class="mute">按 ♡ 收藏這家店，生日月就會自動收到</span></p>`:''}
  <h2 class="sec">折扣券</h2>${cs.length?cs.map(c=>{const got=S.mine.some(m=>m.cid===c.id&&!m.used);return `<div class="cp"><div class="v">${cv(c)}</div><div class="t"><b>${esc(c.title)}</b><span class="mute">${c.min?`滿 ${nt(c.min)} 可用・`:''}剩 ${c.left} 張</span></div><div class="a"><button class="btn" data-claim="${c.id}" ${got||c.left<1?'disabled':''}>${got?'已領':'領取'}</button></div></div>`}).join(''):`<p class="card mute">這家店目前沒有折扣券。</p>`}
  <h2 class="sec">線上訂購</h2><div class="card">${s.items.map(i=>`<div class="item"><img src="${i.img}" alt=""><div><b>${i.n}</b><div class="mute">${nt(i.p)}</div></div><div class="qty"><button data-q="${i.id}" data-d="-1" aria-label="少一份">−</button><span>${S.cart[i.id]||0}</span><button data-q="${i.id}" data-d="1" aria-label="多一份">＋</button></div></div>`).join('')}
  ${ms.length?`<button class="pkrow" id="pick" aria-expanded="${!!S.pko}"><span>優惠券</span><span>${r&&r.d?(S.pk===null?'已選最優惠 ':'')+'−'+nt(r.d):ok.length?ok.length+' 張可用':!sub?'先選商品':'再加點就能用'} ›</span></button>
@@ -194,13 +215,22 @@ function vShop(){
  <label for="note">取貨／預約時間</label><input id="note" value="${esc(note)}" placeholder="例如 明天下午 3 點">
  <button class="btn" id="order" style="width:100%;margin-top:12px" ${sub?'':'disabled'}>送出訂單</button>
  <p class="mute" style="margin-top:8px">送出後店家確認並完成，才會算進累積消費。</p></div>
- <h2 class="sec">評價</h2><div class="card">${(()=>{const rv=S.reviews.filter(x=>x.shop===k).reverse();return rv.length?rv.map(x=>`<div class="log"><span><b>${'★'.repeat(x.star)}${'☆'.repeat(5-x.star)}</b> <span class="st d">有消費紀錄</span><br>${esc(x.text)}<br><span class="mute">${esc(x.user)}・${x.at}</span></span></div>`).join(''):'<p class="mute">還沒有評價。只有在這家店消費過的客人能寫，避免假評論。</p>'})()}</div>`;
+ <h2 class="sec">評價</h2><div class="card">${(()=>{const rv=S.reviews.filter(x=>x.shop===k).reverse();return rv.length?rv.map(x=>`<div class="log"><span><b>${'★'.repeat(x.star)}${'☆'.repeat(5-x.star)}</b> ${x.trial?'<span class="st w">體驗招待</span>':'<span class="st d">有消費紀錄</span>'}<br>${esc(x.text)}<br><span class="mute">${esc(x.user)}・${x.at}</span></span></div>`).join(''):'<p class="mute">還沒有評價。只有在這家店消費過的客人能寫，避免假評論。</p>'})()}</div>`;
 }
 function vMe(){
  if(!S.user)return `<h2 class="sec">會員登入</h2><div class="card"><p class="mute">測試版只要打手機號碼和暱稱，不會發驗證簡訊。</p><label for="ph">手機號碼</label><input id="ph" inputmode="tel" placeholder="0912345678"><label for="nm">暱稱</label><input id="nm" placeholder="小明"><p class="err" id="lerr"></p><button class="btn" id="login" style="width:100%;margin-top:10px">註冊／登入</button></div>`;
- const T={cp:'我的券',sv:'口袋店家',sp:'累積消費',lg:'消費紀錄',iv:'邀請朋友'};
+ const T={cp:'我的券',tr:'免費體驗',sv:'口袋店家',sp:'累積消費',lg:'消費紀錄',iv:'邀請朋友'};
  let body='';
- if(S.tab==='cp'){const a=S.mine.slice().reverse();body=a.length?a.map(m=>`<div class="cp ${m.used?'used':''}"><div class="v">${cv(m)}</div><div class="t"><b>${sn(m.shop)}・${esc(m.title)}</b><span class="code">${m.code}</span><div class="mute">${m.used?'已使用 '+m.usedAt:(m.min?`滿 ${nt(m.min)} 可用`:'不限金額')}</div></div><div class="a"></div></div>`).join(''):`<p class="card mute">還沒有券，去店家頁領一張吧。</p>`}
+ if(S.tab==='tr'){const a=S.trials.filter(t=>myE(t));body=a.length?a.map(t=>{const me=myE(t),s=SHOPS[t.shop];let x;
+  if(!t.drawn)x=`<span class="st w">等開獎・${t.ends}</span>`;
+  else if(!me.win)x=`<span class="st">沒抽中</span>${t.cons?`<span class="mute">　已送你 ${t.cons} 元安慰券</span>`:''}`;
+  else if(!me.used)x=`<span class="st ok">中選</span><p style="margin-top:6px">到店出示體驗碼：</p><p class="code" style="margin-top:4px">${me.code}</p>`;
+  else if(!me.rv)x=`<span class="st ok">已體驗</span><p class="mute" style="margin-top:6px">寫心得幫店家，也幫下一位客人</p><label for="trs-${t.id}">幾顆星</label><select id="trs-${t.id}"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><label for="trt-${t.id}">心得</label><input id="trt-${t.id}" placeholder="${esc(t.item)}的感覺如何？"><button class="btn" data-trrv="${t.id}" style="width:100%;margin-top:10px">送出心得</button>`;
+  else x=`<span class="st ok">已寫心得 ✓</span>`;
+  return `<div class="card"><div class="tr" data-trial="${t.id}" style="border:0;padding:0;margin:0 0 8px"><img src="${t.img}" alt=""><div><b>${esc(t.item)}</b><div class="mute">${s.name}・價值 ${nt(t.worth)}</div></div><span class="mute">›</span></div>${x}</div>`}).join(''):`<p class="card mute">還沒報名。到首頁「免費體驗」挑一個報名吧。</p>`}
+ if(S.tab==='cp'){const bm=S.user.bm,bdn=S.mine.filter(m=>m.bd&&!m.used).length;
+  body=`<div class="card bd">${bm?`<b>🎂 ${bm} 月壽星${isBday()&&bdn?`・生日快樂！有 ${bdn} 張生日禮`:''}</b><span class="mute">${isBday()?'口袋店家和去過的店，生日月各送一張生日禮':'生日月到了，口袋店家和去過的店會自動送生日禮'}</span>`:`<b>填生日月份，收店家的生日禮</b><span class="mute">只記月份，不記日期</span>`}<div class="row" style="margin-top:8px"><select id="bm" aria-label="生日月份"><option value="">選月份</option>${[...Array(12)].map((_,i)=>`<option value="${i+1}"${bm===i+1?' selected':''}>${i+1} 月</option>`).join('')}</select>${bm&&!isBday()?'<button class="btn s" id="bdsim" style="flex:none">模擬：生日月到了</button>':''}</div></div>`;
+  const a=S.mine.slice().reverse();body+=a.length?a.map(m=>`<div class="cp ${m.used?'used':''}"><div class="v">${cv(m)}</div><div class="t"><b>${sn(m.shop)}・${esc(m.title)}</b><span class="code">${m.code}</span><div class="mute">${m.used?'已使用 '+m.usedAt:(m.min?`滿 ${nt(m.min)} 可用`:'不限金額')}</div></div><div class="a"></div></div>`).join(''):`<p class="card mute">還沒有券，去店家頁領一張吧。</p>`}
  if(S.tab==='sv')body=S.saved.length?S.saved.map(k=>`<div class="card"><div class="shop" data-shop="${k}"><img src="${SHOPS[k].hero}" alt=""><div><h3>${SHOPS[k].name}</h3><p class="mute">${SHOPS[k].area}・累積 ${nt(shopTotal(k))}</p></div></div></div>`).join(''):`<p class="card mute">在店家旁邊按 ♡ 就會收進口袋。</p>`;
  if(S.tab==='sp')body=`<p class="mute" style="margin:0 2px 8px">每家店累積滿 ${nt(REWARD.every)} 自動送 ${REWARD.val} 元券</p>`+Object.entries(SHOPS).map(([k,s])=>{const t=shopTotal(k),p=t%REWARD.every;return `<div class="card"><div class="row"><b>${s.name}</b><span class="big" style="margin-left:auto">${nt(t)}</span></div><div class="bar"><i style="width:${p/REWARD.every*100}%"></i></div><p class="mute">再 ${nt(REWARD.every-p)} 送一張 ${REWARD.val} 元券</p></div>`}).join('');
  if(S.tab==='lg'){const a=S.spend.slice().reverse(),o=S.orders.filter(x=>x.st==='待確認').reverse();body=`<div class="card">${o.map(x=>`<div class="log"><span><b>${SHOPS[x.shop].name}</b> <span class="st w">待店家確認</span><br><span class="mute">${x.at}・${esc(x.desc)}</span></span><span class="amt">${nt(x.pay)}</span></div>`).join('')}${a.map(x=>{const i=S.spend.indexOf(x);return `<div class="log"><span><b>${SHOPS[x.shop].name}</b> <span class="st d">${x.src}</span><br><span class="mute">${x.at}${x.code?'・用券 '+x.code:''}</span></span><span class="amt">${nt(x.amt)}<br>${x.rv?'<span class="mute">已評價</span>':`<button class="btn s" data-rv="${i}" style="min-height:36px;margin-top:4px">寫評價</button>`}</span>${S.rv===i?`<div style="grid-column:1/-1;margin-top:8px"><label for="rs">幾顆星</label><select id="rs">${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select><label for="rt">想說的話</label><input id="rt" placeholder="服務很細心"><button class="btn" id="rsend" style="width:100%;margin-top:8px">送出評價</button></div>`:''}</div>`}).join('')}${!a.length&&!o.length?'<p class="mute">還沒有消費紀錄。</p>':''}</div>`}
@@ -215,20 +245,22 @@ function vBiz(){
  const mine=S.coupons.filter(c=>c.shop===k);
  return `<div class="card help"><b>店家端</b>：客人到店出示折扣碼，在這裡輸入碼和這次消費金額，就會扣掉折扣、算進客人的累積消費。</div>
  <label for="bs">我是哪一家店</label><select id="bs">${Object.entries(SHOPS).map(([x,v])=>`<option value="${x}" ${x===k?'selected':''}>${v.name}</option>`).join('')}</select>
- <h2 class="sec">本月成效</h2><div class="kpi">${[['頁面瀏覽',S.views[k]||0],['掃碼加入',S.joins[k]||0],['券被領',S.mine.filter(m=>m.shop===k).length],['已核銷',S.mine.filter(m=>m.shop===k&&m.used).length],['帶來消費',nt(shopTotal(k))],['評價',S.reviews.filter(r=>r.shop===k).length],['朋友邀請來',S.invj[k]||0]].map(([a,b])=>`<div><b>${b}</b><span class="mute">${a}</span></div>`).join('')}</div>
+ <h2 class="sec">本月成效</h2><div class="kpi">${[['頁面瀏覽',S.views[k]||0],['掃碼加入',S.joins[k]||0],['券被領',S.mine.filter(m=>m.shop===k).length],['已核銷',S.mine.filter(m=>m.shop===k&&m.used).length],['帶來消費',nt(shopTotal(k))],['評價',S.reviews.filter(r=>r.shop===k).length],['朋友邀請來',S.invj[k]||0],['體驗報名',S.trials.filter(t=>t.shop===k).reduce((a,t)=>a+t.ent.length,0)],['生日禮送出',S.mine.filter(m=>m.bd&&m.shop===k).length]].map(([a,b])=>`<div><b>${b}</b><span class="mute">${a}</span></div>`).join('')}</div>
  ${badge(k)?`<p class="card" style="margin-top:10px">你的店上了 <span class="bdg">${badge(k)}</span>，可以把榜單分享到你的粉專和 LINE。</p>`:''}
  <h2 class="sec">門口立牌</h2><div class="card stand"><img src="${s.logo}" alt=""><b>${s.name}</b><span>掃我領新客券・加入會員</span><div id="qr" data-url="${base()}#scan-${k}"></div><small>台灣店家地圖 SHOP MAP</small></div>
  <p class="mute">印出來貼在門口或桌上。用另一支手機掃就能實際測試。</p><button class="btn s" id="fakescan" style="margin-top:8px">在這支手機模擬客人掃碼</button>
  <h2 class="sec">讓 Google 地圖也找得到你</h2><div class="card"><p>到 Google 商家檔案 → 編輯 →「網站」欄，貼上你的店家頁網址：</p><p class="code" style="font-size:15px;margin:8px 0;word-break:break-all">https://shopmap.tw/${k==='elle'?'ellebeauty':k==='chux'?'chuxiang':'bandeng'}/</p><button class="btn s" id="cpurl">複製網址</button></div>
  <h2 class="sec">到店核銷</h2><div class="card"><label for="rc">客人的折扣碼（沒有券就空著）</label><input id="rc" autocomplete="off" placeholder="EL-AB12"><label for="ra">這次消費金額</label><input id="ra" inputmode="numeric" placeholder="1500"><p class="err" id="rerr"></p><button class="btn g" id="redeem" style="width:100%;margin-top:10px">核銷並記錄消費</button></div>
  <h2 class="sec">線上訂單</h2><div class="card">${o.length?o.map(x=>`<div class="log"><span><b>${esc(x.desc)}</b> <span class="st ${x.st==='待確認'?'w':'d'}">${x.st}</span><br><span class="mute">${x.at}・${esc(x.user)}${x.code?'・用券 '+x.code:''}${x.note?'・'+esc(x.note):''}</span></span><span>${nt(x.pay)}<br>${x.st==='待確認'?`<button class="btn g" data-done="${x.id}" style="min-height:36px;margin-top:4px">完成</button>`:''}</span></div>`).join(''):'<p class="mute">還沒有訂單。</p>'}</div>
+ <h2 class="sec">免費體驗（抽獎招待）</h2>${S.paid[k]?S.trials.filter(t=>t.shop===k).reverse().map(t=>`<div class="card"><div class="row"><b>${esc(t.item)}</b><span class="st ${t.drawn?'ok':'w'}" style="margin-left:auto">${t.drawn?'已開獎':'報名中'}</span></div><p class="mute">價值 ${nt(t.worth)}・名額 ${t.spots}・已報名 ${t.ent.length} 人・${t.ends} 開獎${t.cons?`・沒中送 ${t.cons} 元`:''}</p>${t.drawn?t.ent.filter(e=>e.win).map(e=>`<div class="log"><span>${esc(mask(e.n))}${e.me?'（這支手機）':''}</span><span class="mute">${e.rv?'已寫心得':e.used?'已到店':'待到店'}</span></div>`).join(''):`<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn g" data-draw="${t.id}" ${t.ent.length?'':'disabled'}>現在開獎</button><button class="btn s" data-fake="${t.id}">模擬：再 5 人報名</button></div>`}</div>`).join('')+`<div class="card"><b>新增免費體驗</b><p class="mute">花幾份成本，換曝光和真實心得。中選的人寫的評價會標「體驗招待」。</p><label for="ti">招待哪一項</label><select id="ti">${s.items.map(i=>`<option value="${i.id}">${i.n}（${nt(i.p)}）</option>`).join('')}</select><div class="row"><span style="flex:1"><label for="tsp">名額</label><input id="tsp" inputmode="numeric" placeholder="3"></span><span style="flex:1"><label for="tco">沒中送幾元券</label><input id="tco" inputmode="numeric" placeholder="50"></span></div><label for="ten">開獎日</label><input id="ten" type="date"><button class="btn" id="addt" style="width:100%;margin-top:10px">上架</button></div>`:'<p class="card mute">平台開通後才能用。</p>'}
+ <h2 class="sec">生日禮</h2>${(()=>{const b=S.bday[k],g=S.mine.filter(m=>m.bd&&m.shop===k);return `<div class="card"><label class="row" style="margin:0"><span><b>送壽星生日禮</b><br><span class="mute">收藏你、或來消費過的會員，生日月自動收到一張</span></span><input type="checkbox" class="sw" id="bdon" ${b.on?'checked':''} style="margin-left:auto" aria-label="送生日禮"></label>${b.on?`<div class="row"><span style="flex:1"><label for="bda">折多少元</label><input id="bda" inputmode="numeric" value="${b.amt}"></span><span style="flex:1"><label for="bdm">滿多少可用</label><input id="bdm" inputmode="numeric" value="${b.min}"></span></div><button class="btn s" id="bdsave" style="margin-top:10px">儲存</button><p class="mute" style="margin-top:8px">已送出 ${g.length} 張・已使用 ${g.filter(m=>m.used).length} 張${S.paid[k]?'':'・平台開通後才會送'}</p>`:''}</div>`})()}
  <h2 class="sec">我的折扣券</h2>${S.paid[k]?mine.map(c=>`<div class="cp"><div class="v">${cv(c)}</div><div class="t"><b>${esc(c.title)}</b><span class="mute">已領 ${S.mine.filter(m=>m.cid===c.id).length}・已用 ${S.mine.filter(m=>m.cid===c.id&&m.used).length}・剩 ${c.left}</span></div><div class="a"></div></div>`).join('')+`<div class="card"><b>新增一張券</b><label for="nt">券名</label><input id="nt" placeholder="平日下午茶折 30"><div class="row"><span style="flex:1"><label for="na">折多少元</label><input id="na" inputmode="numeric" placeholder="30"></span><span style="flex:1"><label for="nmn">滿多少可用</label><input id="nmn" inputmode="numeric" placeholder="300"></span><span style="flex:1"><label for="nl">發幾張</label><input id="nl" inputmode="numeric" placeholder="50"></span></div><button class="btn" id="addc" style="width:100%;margin-top:10px">上架</button></div>`:`<div class="card"><b>還沒開通折扣券</b><p class="mute">開通後才能在店家頁放券。請找平台開通（正式版會在這裡付費）。</p></div>`}`;
 }
 /* ---------- 平台 ---------- */
 function vPlat(){
  const n=S.mine.length,u=S.mine.filter(m=>m.used).length,t=S.spend.reduce((a,x)=>a+x.amt,0);
  return `<div class="card help"><b>平台端</b>：店家付費後在這裡開通，他的頁面才會出現折扣券。</div>
- <div class="kpi"><div><b>${n}</b><span class="mute">券被領</span></div><div><b>${u}</b><span class="mute">已核銷</span></div><div><b>${nt(t)}</b><span class="mute">帶來消費</span></div></div>
+ <div class="kpi"><div><b>${n}</b><span class="mute">券被領</span></div><div><b>${u}</b><span class="mute">已核銷</span></div><div><b>${nt(t)}</b><span class="mute">帶來消費</span></div><div><b>${S.trials.reduce((a,x)=>a+x.ent.length,0)}</b><span class="mute">體驗報名</span></div><div><b>${S.mine.filter(m=>m.bd).length}</b><span class="mute">生日禮送出</span></div><div><b>${S.reviews.length}</b><span class="mute">評價</span></div></div>
  <h2 class="sec">店家開通</h2>`+Object.entries(SHOPS).map(([k,s])=>`<div class="card row"><img src="${s.logo}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><span><b>${s.name}</b><br><span class="mute">券 ${S.coupons.filter(c=>c.shop===k).length} 張・累積 ${nt(shopTotal(k))}</span></span><label style="margin:0 0 0 auto" class="row"><span class="mute">${S.paid[k]?'已開通':'未開通'}</span><input type="checkbox" class="sw" data-paid="${k}" ${S.paid[k]?'checked':''} aria-label="${s.name}開通折扣券"></label></div>`).join('')+
  `<button class="btn s" id="reset" style="margin-top:10px">清空測試資料重來</button>`;
 }
@@ -236,18 +268,63 @@ function vPlat(){
 function go(v){S.view=v;save();render();scrollTo(0,0)}
 function render(){
  for(const b of $('role').children)b.setAttribute('aria-pressed',b.dataset.r===S.role);
- const dock=S.role==='c'?[['home','逛店家'],['me','會員']]:[];
+ const dock=S.role==='c'?[['home','逛店家'],['near','附近'],['me','會員']]:[];
  $('dock').style.display=dock.length?'flex':'none';document.body.style.paddingBottom=dock.length?'76px':'0';
- $('dock').innerHTML=dock.map(([v,t])=>`<button data-go="${v}" ${(S.view===v||(v==='home'&&S.view==='shop'))?'aria-current="page"':''}>${t}</button>`).join('');
- $('app').innerHTML=S.role==='b'?vBiz():S.role==='p'?vPlat():S.view==='shop'&&S.shop?vShop():S.view==='me'?vMe():vHome();
+ $('dock').innerHTML=dock.map(([v,t])=>`<button data-go="${v}" ${(S.view===v||(v==='home'&&(S.view==='shop'||S.view==='trial')))?'aria-current="page"':''}>${t}</button>`).join('');
+ $('app').innerHTML=S.role==='b'?vBiz():S.role==='p'?vPlat():S.view==='shop'&&S.shop?vShop():S.view==='trial'&&S.trials.some(x=>x.id===S.tid)?vTrial():S.view==='near'?vNear():S.view==='me'?vMe():vHome();
+ mapInit();
  const q=$('qr');if(q&&window.QRCode)new QRCode(q,{text:q.dataset.url,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
 }
 function scan(k){S.role='c';S.shop=k;S.view='shop';S.scanFrom=S.user?null:k;S.views[k]=(S.views[k]||0)+1;save();render();scrollTo(0,0)}
+const MO=()=>new Date().getMonth()+1;
+const isBday=()=>!!(S.user&&S.user.bm&&(S.user.bm===MO()||S.bdSim));
+function giveBday(){ // 口袋店家＋消費過的店，生日月每家每年送一次
+ if(!isBday())return 0;const y=new Date().getFullYear();let n=0;
+ for(const k of Object.keys(SHOPS)){const b=S.bday[k];if(!live(k)||!b.on||S.bdGot[k+y]||!(S.saved.includes(k)||S.spend.some(x=>x.shop===k)))continue;
+  S.bdGot[k+y]=1;S.mine.push({code:mkCode(k),cid:'bday',bd:1,shop:k,title:`生日禮 ${b.amt} 元`,amt:b.amt,min:b.min,used:false,at:now()});n++}
+ return n}
+const trOf=k=>live(k)?S.trials.filter(t=>t.shop===k):[];
+const myE=t=>S.user?t.ent.find(e=>e.me):null;
+const mask=n=>n.slice(0,1)+'○'.repeat(Math.max(1,n.length-1));
+function trCard(t){const s=SHOPS[t.shop],me=myE(t),st=t.drawn?(me?(me.win?['你中選了！','ok']:['沒抽中','']):['已開獎','']):me?['已報名','w']:null;
+ return `<div class="tr" data-trial="${t.id}"><img src="${t.img}" alt=""><div><span class="free">免費</span> <b>${esc(t.item)}</b><div class="mute">${s.name}・價值 ${nt(t.worth)}</div><div class="mute">名額 ${t.spots}・已報名 ${t.ent.length} 人・${t.drawn?'已開獎':t.ends+' 開獎'}</div>${st?`<span class="st ${st[1]}">${st[0]}</span>`:''}</div><span class="mute">›</span></div>`}
+function vTrial(){
+ const t=S.trials.find(x=>x.id===S.tid),s=SHOPS[t.shop],me=myE(t);let act;
+ if(t.drawn)act=!me?`<p class="card mute">已經開獎了，下次早點報名。</p>`:me.win?`<div class="card win"><b style="font-size:18px">恭喜中選！</b><p>到店出示這組體驗碼，${s.name}免費招待你「${esc(t.item)}」。</p><p class="code" style="font-size:26px;margin:10px 0">${me.code}</p><p class="mute">${me.used?'已到店體驗 ✓ 到「會員 → 免費體驗」寫心得':'中選後 14 天內到店使用'}</p></div>`:`<div class="card"><b>這次沒抽中</b><p class="mute">${t.cons?`${s.name}送你一張 ${t.cons} 元安慰券，已經放進「我的券」。`:'下次再試試！'}</p></div>`;
+ else if(me)act=`<div class="card"><b>已報名 ✓</b><p class="mute">${t.ends} 開獎，結果會出現在「會員 → 免費體驗」。</p><button class="btn s" id="trquit" style="margin-top:8px">取消報名</button></div>`;
+ else act=`<label class="row agree"><input type="checkbox" id="tragree"><span>我看過上面的規則，中選會到店體驗並寫心得</span></label><button class="btn" id="trjoin" style="width:100%;margin-top:10px">免費報名</button>`;
+ return `<button class="btn s" data-go="home">‹ 回首頁</button>
+ <div class="trhero"><img src="${t.img}" alt=""><span class="free">免費體驗</span></div>
+ <h2 style="margin:12px 2px 2px">${esc(t.item)}</h2><p class="mute" style="margin:0 2px 10px"><button class="lnkb" data-shop="${t.shop}">${s.name} ›</button>　價值 ${nt(t.worth)}</p>
+ <div class="kpi"><div><b>${t.spots}</b><span class="mute">名額</span></div><div><b>${t.ent.length}</b><span class="mute">已報名</span></div><div><b>${t.ends}</b><span class="mute">開獎日</span></div></div>
+ <h2 class="sec">規則</h2><div class="card"><ol class="rules"><li>免費報名，每人一次，不用先付錢</li><li>${t.ends} 抽出 ${t.spots} 位，結果在「會員 → 免費體驗」</li><li>中選的人 14 天內到店，出示體驗碼就能免費體驗</li><li>體驗後寫一篇心得，評價上會標示「體驗招待」</li>${t.cons?`<li>沒抽中也送 ${t.cons} 元安慰券</li>`:''}</ol></div>
+ ${act}`}
+const PLACES=[['台中車站',24.1372,120.6869],['板橋車站',25.0144,121.4637]];
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const dist=k=>km(S.loc.lat,S.loc.lng,SHOPS[k].lat,SHOPS[k].lng);
+const dtxt=x=>x<1?Math.round(x*1000)+' 公尺・走路 '+Math.max(1,Math.round(x*1000/80))+' 分鐘':x<3?x.toFixed(1)+' 公里・走路 '+Math.round(x*1000/80)+' 分鐘':Math.round(x)+' 公里';
+function vNear(){
+ if(!S.loc)return `<h2 class="sec">附近有券</h2><div class="card"><p>看看你附近哪家店現在有優惠券、免費體驗。</p><button class="btn" id="geo" style="width:100%;margin-top:10px">用我現在的位置</button><p class="mute" style="margin:14px 0 6px">或選一個地點試試：</p><div class="row" style="flex-wrap:wrap">${PLACES.map((p,i)=>`<button class="btn s" data-place="${i}">${p[0]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">位置只在這支手機上算距離，不會傳出去。</p></div>`;
+ const cats=['全部',...new Set(Object.values(SHOPS).map(s=>s.cat))];
+ const list=Object.keys(SHOPS).map(k=>({k,d:dist(k),cs:live(k)?S.coupons.filter(c=>c.shop===k&&c.left>0):[],tr:trOf(k).filter(t=>!t.drawn).length})).filter(x=>(S.nf==='全部'||SHOPS[x.k].cat===S.nf)&&(!S.nc||x.cs.length||x.tr)).sort((a,b)=>a.d-b.d);
+ return `<div class="row" style="margin:8px 2px"><b>📍 ${esc(S.loc.name)}</b><button class="lnkb" id="reloc" style="margin-left:auto">換位置</button></div>
+ <div id="map"></div>
+ <div class="tabs" style="margin-top:10px">${cats.map(c=>`<button data-nf="${c}" aria-pressed="${S.nf===c}">${c}</button>`).join('')}<button data-nc="1" aria-pressed="${!!S.nc}">只看有券</button></div>
+ ${list.length?list.map(x=>{const s=SHOPS[x.k];return `<div class="card"><div class="shop" data-shop="${x.k}"><img src="${s.hero}" alt=""><div><h3>${s.name}</h3><p class="mute">${s.cat}・<b>${dtxt(x.d)}</b></p><div>${x.cs.map(c=>`<span class="tag">${esc(c.title)}</span>`).join('')}${x.tr?'<span class="tag free">免費體驗</span>':''}</div></div></div><a class="btn s" style="margin-top:8px;display:inline-flex;align-items:center" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+' '+s.addr)}" target="_blank" rel="noopener">導航過去</a></div>`}).join(''):'<p class="card mute">這個條件下沒有店，換個分類看看。</p>'}`}
+function mapInit(){const mp=$('map');if(!mp)return;if(!window.L){mp.remove();return}
+ const m=L.map(mp,{zoomControl:false}).setView([S.loc.lat,S.loc.lng],14);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+ L.circleMarker([S.loc.lat,S.loc.lng],{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(m);
+ for(const k in SHOPS){const s=SHOPS[k],n=live(k)?S.coupons.filter(c=>c.shop===k&&c.left>0).length:0;
+  L.marker([s.lat,s.lng],{icon:L.divIcon({className:'pin',html:`<span>${s.name.slice(0,4)}${n?'・'+n+' 券':''}</span>`,iconSize:null})}).addTo(m).on('click',()=>{S.shop=k;S.cart={};S.views[k]=(S.views[k]||0)+1;go('shop')})}
+ const nb=Object.keys(SHOPS).filter(k=>dist(k)<10).map(k=>[SHOPS[k].lat,SHOPS[k].lng]);
+ if(nb.length)m.fitBounds([[S.loc.lat,S.loc.lng],...nb],{padding:[50,50],maxZoom:15})}
 function giveInvite(k){S.mine.push({code:mkCode(k),cid:'invite',shop:k,title:'好友邀請禮 50 元（店家招待）',amt:50,min:0,used:false,at:now()})}
 $('role').onclick=e=>{const b=e.target.closest('button');if(b){S.role=b.dataset.r;save();render();scrollTo(0,0)}};
 document.addEventListener('click',e=>{
- const t=e.target.closest('button,[data-shop]');if(!t)return;const d=t.dataset;
- if(d.save){e.stopPropagation();const i=S.saved.indexOf(d.save);i<0?S.saved.push(d.save):S.saved.splice(i,1);save();render();toast(i<0?'收進口袋店家':'已從口袋拿掉');return}
+ const t=e.target.closest('button,[data-shop],[data-trial]');if(!t)return;const d=t.dataset;
+ if(d.trial){S.tid=d.trial;go('trial');return}
+ if(d.save){e.stopPropagation();const i=S.saved.indexOf(d.save);i<0?S.saved.push(d.save):S.saved.splice(i,1);const g=i<0?giveBday():0;save();render();toast(g?'收進口袋，也收到這家的生日禮！':i<0?'收進口袋店家':'已從口袋拿掉');return}
  if(d.shop){S.shop=d.shop;S.cart={};S.views[d.shop]=(S.views[d.shop]||0)+1;go('shop');return}
  if(d.rv){S.rv=+d.rv;render();return}
  if(d.go)return go(d.go);
@@ -267,7 +344,25 @@ document.addEventListener('click',e=>{
   let msg='登入成功';
   if(S.inv){const k=S.inv.split('.')[1];if(live(k)){giveInvite(k);S.invj[k]=(S.invj[k]||0)+1;S.shop=k;S.view='shop';msg='註冊成功，送你一張「'+SHOPS[k].name+'」50 元券'}S.inv=null}
   if(S.scanFrom){const k=S.scanFrom,c=live(k)&&S.coupons.find(x=>x.shop===k&&x.left>0);S.joins[k]=(S.joins[k]||0)+1;S.shop=k;S.view='shop';S.back=null;if(c){c.left--;S.mine.push({code:mkCode(k),cid:c.id,shop:k,title:c.title,amt:c.amt,pct:c.pct,min:c.min,used:false,at:now()});msg='加入成功，新客券已經放進「我的券」'}S.scanFrom=null}
+  else if(S.backTr){S.tid=S.backTr;S.backTr=null;S.view='trial'}
   else if(S.back){S.shop=S.back;S.back=null;S.view='shop'}save();render();toast(msg);return}
+ if(d.nf){S.nf=d.nf;save();render();return}
+ if(d.nc){S.nc=!S.nc;save();render();return}
+ if(d.place){const p=PLACES[+d.place];S.loc={name:p[0],lat:p[1],lng:p[2]};save();render();return}
+ if(t.id==='reloc'){S.loc=null;save();render();return}
+ if(t.id==='geo'){if(!navigator.geolocation){toast('這支手機拿不到位置，先選一個地點試試');return}toast('取得位置中…');navigator.geolocation.getCurrentPosition(p=>{S.loc={name:'我現在的位置',lat:p.coords.latitude,lng:p.coords.longitude};save();render()},()=>toast('拿不到位置（可能沒開權限），先選一個地點試試'),{timeout:8000});return}
+ if(t.id==='trjoin'){const tr=S.trials.find(x=>x.id===S.tid);if(!S.user){S.backTr=tr.id;go('me');toast('先登入會員才能報名');return}if(!$('tragree').checked){toast('請先勾選同意規則');return}tr.ent.push({n:S.user.name,me:true});save();render();toast('報名成功！'+tr.ends+' 開獎');return}
+ if(t.id==='trquit'){const tr=S.trials.find(x=>x.id===S.tid);tr.ent=tr.ent.filter(e=>!e.me);save();render();toast('已取消報名');return}
+ if(d.trrv){const tr=S.trials.find(x=>x.id===d.trrv),me=myE(tr),txt=$('trt-'+tr.id).value.trim();if(!txt){toast('寫一句話再送出');return}S.reviews.push({shop:tr.shop,star:+$('trs-'+tr.id).value,text:txt,user:S.user.name,at:now(),trial:true});me.rv=true;save();render();toast('謝謝！心得會出現在店家頁');return}
+ if(d.fake){const tr=S.trials.find(x=>x.id===d.fake),n=tr.ent.length;for(let i=1;i<=5;i++)tr.ent.push({n:'測試會員'+(n+i)});save();render();toast('多了 5 位測試報名');return}
+ if(d.draw){const tr=S.trials.find(x=>x.id===d.draw),pool=tr.ent.slice();
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  pool.slice(0,tr.spots).forEach(e=>{e.win=true;e.code='FR-'+Math.random().toString(36).slice(2,6).toUpperCase()});tr.drawn=true;
+  const me=tr.ent.find(e=>e.me);if(me&&!me.win&&tr.cons)S.mine.push({code:mkCode(tr.shop),cid:'cons',shop:tr.shop,title:'安慰券 '+tr.cons+' 元',amt:tr.cons,min:0,used:false,at:now()});
+  save();render();toast(`開獎完成，抽出 ${Math.min(tr.spots,tr.ent.length)} 位`+(me?(me.win?'（這支手機中了）':'（這支手機沒中）'):''));return}
+ if(t.id==='addt'){const k=S.bizShop||'elle',it=SHOPS[k].items.find(i=>i.id===$('ti').value),sp=+$('tsp').value,co=+$('tco').value||0,en=$('ten').value;if(!sp||!en){toast('名額和開獎日都要填');return}const q=en.split('-');S.trials.push({id:'t'+Date.now(),shop:k,item:it.n,img:it.img,worth:it.p,spots:sp,cons:co,ends:+q[1]+'/'+ +q[2],ent:[]});save();render();toast('上架了，客人首頁就看得到');return}
+ if(t.id==='bdsim'){S.bdSim=true;const n=giveBday();save();render();toast(n?`生日快樂！${n} 家店送你生日禮`:'口袋裡還沒有店，先去收藏幾家店');return}
+ if(t.id==='bdsave'){const b=S.bday[S.bizShop||'elle'];b.amt=+$('bda').value||b.amt;b.min=+$('bdm').value||0;save();render();toast('生日禮設定好了');return}
  if(t.id==='logout'){S.user=null;save();render();return}
  if(t.id==='rsend'){const x=S.spend[S.rv],txt=$('rt').value.trim();if(!txt){toast('寫一句話再送出');return}S.reviews.push({shop:x.shop,star:+$('rs').value,text:txt,user:S.user.name,at:now()});x.rv=true;S.rv=null;save();render();toast('謝謝！評價會出現在店家頁');return}
  if(t.id==='fakeinv'){giveInvite(S.ivs);S.invj[S.ivs]=(S.invj[S.ivs]||0)+1;S.invited=(S.invited||0)+1;save();render();toast('朋友註冊了，你也拿到一張 50 元券');return}
@@ -275,6 +370,8 @@ document.addEventListener('click',e=>{
  if(t.id==='cpurl'){const u=t.previousElementSibling.textContent;navigator.clipboard.writeText(u).then(()=>toast('已複製'),()=>toast('請長按網址複製'));return}
  if(t.id==='redeem'){
   const k=S.bizShop||'elle',code=$('rc').value.trim(),amt=+$('ra').value.replace(/\D/g,'');
+  const tv=code&&S.trials.filter(x=>x.shop===k).flatMap(x=>x.ent).find(e=>e.code===code.toUpperCase());
+  if(tv){if(tv.used){$('rerr').textContent='這組體驗碼已經用過了';return}tv.used=true;save();render();toast('體驗碼核銷成功（免費招待），記得提醒客人寫心得');return}
   if(!amt){$('rerr').textContent='請輸入消費金額';return}
   let dd=0;if(code){const r=check(code,k,amt);if(r.e){$('rerr').textContent=r.e;return}dd=r.d;r.m.used=true;r.m.usedAt=now()}
   addSpend(k,amt-dd,'到店消費',code.toUpperCase());save();render();toast(dd?`核銷成功，折 ${nt(dd)}，實收 ${nt(amt-dd)}`:`已記錄消費 ${nt(amt)}`);return}
@@ -283,6 +380,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='bs'){S.bizShop=e.target.value;save();render()}
+ if(e.target.id==='bm'){S.user.bm=+e.target.value||null;const n=giveBday();save();render();toast(n?`生日快樂！${n} 家店送你生日禮`:S.user.bm?'記下了，生日月會自動收到生日禮':'已清掉生日月份')}
+ if(e.target.id==='bdon'){S.bday[S.bizShop||'elle'].on=e.target.checked;save();render();toast(e.target.checked?'開啟生日禮':'關閉生日禮')}
  if(e.target.id==='ivs'){S.ivs=e.target.value;save();render()}
  if(e.target.dataset.paid){S.paid[e.target.dataset.paid]=e.target.checked;save();render();toast(e.target.checked?'已開通，店家頁會出現折扣券':'已關閉，店家頁不再顯示券')}
 });
