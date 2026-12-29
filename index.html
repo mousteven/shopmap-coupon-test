@@ -68,7 +68,7 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
 .log .amt{font-weight:900;text-align:right}
 .st{font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--line)}
 .st.w{background:var(--sun);color:#151A23}.st.d{background:var(--ok);color:#fff}
-.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpi>div:last-child:nth-child(3n+1){grid-column:1/-1}
 .kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
 .kpi b{display:block;font-size:24px;font-weight:900}
 .sw{appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;border:0;min-height:0;padding:0;flex:none}
@@ -120,7 +120,7 @@ const START=()=>({role:'c',view:'home',shop:null,tab:'cp',user:null,saved:[],car
   {id:'k2',shop:'elle',title:'霧眉 9 折',pct:10,min:3000,left:10},
   {id:'k3',shop:'chux',title:'滿 300 折 50',amt:50,min:300,left:50},
   {id:'k4',shop:'band',title:'滿 200 折 20',amt:20,min:200,left:99}],
- mine:[],orders:[],spend:[],seq:1,views:{},joins:{},reviews:[],inv:null,scanFrom:null,rv:null});
+ mine:[],orders:[],spend:[],seq:1,views:{},joins:{},invj:{},reviews:[],inv:null,scanFrom:null,rv:null});
 const KEY='smproto1';
 let S;try{S=JSON.parse(localStorage[KEY])}catch(e){}
 S=S&&S.coupons?Object.assign(START(),S):START();
@@ -195,7 +195,7 @@ function vMe(){
  if(S.tab==='sv')body=S.saved.length?S.saved.map(k=>`<div class="card"><div class="shop" data-shop="${k}"><img src="${SHOPS[k].hero}" alt=""><div><h3>${SHOPS[k].name}</h3><p class="mute">${SHOPS[k].area}・累積 ${nt(shopTotal(k))}</p></div></div></div>`).join(''):`<p class="card mute">在店家旁邊按 ♡ 就會收進口袋。</p>`;
  if(S.tab==='sp')body=`<p class="mute" style="margin:0 2px 8px">每家店累積滿 ${nt(REWARD.every)} 自動送 ${REWARD.val} 元券</p>`+Object.entries(SHOPS).map(([k,s])=>{const t=shopTotal(k),p=t%REWARD.every;return `<div class="card"><div class="row"><b>${s.name}</b><span class="big" style="margin-left:auto">${nt(t)}</span></div><div class="bar"><i style="width:${p/REWARD.every*100}%"></i></div><p class="mute">再 ${nt(REWARD.every-p)} 送一張 ${REWARD.val} 元券</p></div>`}).join('');
  if(S.tab==='lg'){const a=S.spend.slice().reverse(),o=S.orders.filter(x=>x.st==='待確認').reverse();body=`<div class="card">${o.map(x=>`<div class="log"><span><b>${SHOPS[x.shop].name}</b> <span class="st w">待店家確認</span><br><span class="mute">${x.at}・${esc(x.desc)}</span></span><span class="amt">${nt(x.pay)}</span></div>`).join('')}${a.map(x=>{const i=S.spend.indexOf(x);return `<div class="log"><span><b>${SHOPS[x.shop].name}</b> <span class="st d">${x.src}</span><br><span class="mute">${x.at}${x.code?'・用券 '+x.code:''}</span></span><span class="amt">${nt(x.amt)}<br>${x.rv?'<span class="mute">已評價</span>':`<button class="btn s" data-rv="${i}" style="min-height:36px;margin-top:4px">寫評價</button>`}</span>${S.rv===i?`<div style="grid-column:1/-1;margin-top:8px"><label for="rs">幾顆星</label><select id="rs">${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select><label for="rt">想說的話</label><input id="rt" placeholder="服務很細心"><button class="btn" id="rsend" style="width:100%;margin-top:8px">送出評價</button></div>`:''}</div>`}).join('')}${!a.length&&!o.length?'<p class="mute">還沒有消費紀錄。</p>':''}</div>`}
- if(S.tab==='iv'){const u=base()+'#inv-'+S.user.code;body=`<div class="card"><b style="font-size:17px">邀朋友，各得一張 50 元券</b><p class="mute" style="margin:6px 0 10px">朋友用你的連結註冊，你們兩個都拿到一張全站通用的 50 元券。<br>⚠ 這張券由誰出錢（平台或店家）還沒決定，正式版要先定。</p><p class="code" style="font-size:15px;word-break:break-all">${u}</p><div class="row" style="margin-top:10px;flex-wrap:wrap"><a class="btn lnk" href="${lineShare('我在用台灣店家地圖，用我的連結註冊，我們各得 50 元券 '+u)}" target="_blank" rel="noopener">傳到 LINE</a><button class="btn s" id="fakeinv">模擬：有朋友註冊了</button></div><p class="mute" style="margin-top:8px">已邀請成功 ${S.invited||0} 位</p></div>`}
+ if(S.tab==='iv'){const ls=Object.keys(SHOPS).filter(live);if(!ls.includes(S.ivs))S.ivs=ls[0];const u=base()+'#inv-'+S.user.code+'.'+S.ivs,nm=SHOPS[S.ivs].name;body=`<div class="card"><b style="font-size:17px">邀朋友，各得一張 50 元券</b><p class="mute" style="margin:6px 0 10px">選一家店分享給朋友。朋友用你的連結註冊，你們兩個都拿到一張<b>這家店</b>的 50 元券，由店家招待（店家等於花 50 元換一位新客人）。</p><label for="ivs">要邀朋友去哪一家</label><select id="ivs">${ls.map(k=>`<option value="${k}"${k===S.ivs?' selected':''}>${SHOPS[k].name}</option>`).join('')}</select><p class="code" style="font-size:15px;word-break:break-all;margin-top:10px">${u}</p><div class="row" style="margin-top:10px;flex-wrap:wrap"><a class="btn lnk" href="${lineShare('推薦你「'+nm+'」，用我的連結在台灣店家地圖註冊，我們各得一張 50 元券 '+u)}" target="_blank" rel="noopener">傳到 LINE</a><button class="btn s" id="fakeinv">模擬：有朋友註冊了</button></div><p class="mute" style="margin-top:8px">已邀請成功 ${S.invited||0} 位</p></div>`}
  return `<div class="card row"><span><b style="font-size:18px">${esc(S.user.name)}</b><br><span class="mute">${esc(S.user.phone)}</span></span><span style="margin-left:auto;text-align:right"><span class="mute">全部累積</span><br><b class="big">${nt(S.spend.reduce((a,x)=>a+x.amt,0))}</b></span></div>
  <div class="tabs">${Object.entries(T).map(([k,t])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${t}</button>`).join('')}</div>${body}
  <button class="btn s" id="logout" style="margin-top:6px">登出</button>`;
@@ -206,7 +206,7 @@ function vBiz(){
  const mine=S.coupons.filter(c=>c.shop===k);
  return `<div class="card help"><b>店家端</b>：客人到店出示折扣碼，在這裡輸入碼和這次消費金額，就會扣掉折扣、算進客人的累積消費。</div>
  <label for="bs">我是哪一家店</label><select id="bs">${Object.entries(SHOPS).map(([x,v])=>`<option value="${x}" ${x===k?'selected':''}>${v.name}</option>`).join('')}</select>
- <h2 class="sec">本月成效</h2><div class="kpi">${[['頁面瀏覽',S.views[k]||0],['掃碼加入',S.joins[k]||0],['券被領',S.mine.filter(m=>m.shop===k).length],['已核銷',S.mine.filter(m=>m.shop===k&&m.used).length],['帶來消費',nt(shopTotal(k))],['評價',S.reviews.filter(r=>r.shop===k).length]].map(([a,b])=>`<div><b>${b}</b><span class="mute">${a}</span></div>`).join('')}</div>
+ <h2 class="sec">本月成效</h2><div class="kpi">${[['頁面瀏覽',S.views[k]||0],['掃碼加入',S.joins[k]||0],['券被領',S.mine.filter(m=>m.shop===k).length],['已核銷',S.mine.filter(m=>m.shop===k&&m.used).length],['帶來消費',nt(shopTotal(k))],['評價',S.reviews.filter(r=>r.shop===k).length],['朋友邀請來',S.invj[k]||0]].map(([a,b])=>`<div><b>${b}</b><span class="mute">${a}</span></div>`).join('')}</div>
  ${badge(k)?`<p class="card" style="margin-top:10px">你的店上了 <span class="bdg">${badge(k)}</span>，可以把榜單分享到你的粉專和 LINE。</p>`:''}
  <h2 class="sec">門口立牌</h2><div class="card stand"><img src="${s.logo}" alt=""><b>${s.name}</b><span>掃我領新客券・加入會員</span><div id="qr" data-url="${base()}#scan-${k}"></div><small>台灣店家地圖 SHOP MAP</small></div>
  <p class="mute">印出來貼在門口或桌上。用另一支手機掃就能實際測試。</p><button class="btn s" id="fakescan" style="margin-top:8px">在這支手機模擬客人掃碼</button>
@@ -234,7 +234,7 @@ function render(){
  const q=$('qr');if(q&&window.QRCode)new QRCode(q,{text:q.dataset.url,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
 }
 function scan(k){S.role='c';S.shop=k;S.view='shop';S.scanFrom=S.user?null:k;S.views[k]=(S.views[k]||0)+1;save();render();scrollTo(0,0)}
-function giveInvite(){S.mine.push({code:mkCode('any'),cid:'invite',shop:'any',title:'好友邀請禮 50 元',amt:50,min:0,used:false,at:now()})}
+function giveInvite(k){S.mine.push({code:mkCode(k),cid:'invite',shop:k,title:'好友邀請禮 50 元（店家招待）',amt:50,min:0,used:false,at:now()})}
 $('role').onclick=e=>{const b=e.target.closest('button');if(b){S.role=b.dataset.r;save();render();scrollTo(0,0)}};
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-shop]');if(!t)return;const d=t.dataset;
@@ -255,12 +255,12 @@ document.addEventListener('click',e=>{
   S.cart={};save();render();toast('訂單送出了，等店家確認');return}
  if(t.id==='login'){const ph=$('ph').value.replace(/\D/g,''),nm=$('nm').value.trim();if(!/^09\d{8}$/.test(ph)){$('lerr').textContent='手機號碼要是 09 開頭的 10 碼';return}S.user={phone:ph.slice(0,4)+'-'+ph.slice(4,7)+'-'+ph.slice(7),name:nm||'會員'};S.user.code=ph.slice(-4)+Math.random().toString(36).slice(2,4).toUpperCase();
   let msg='登入成功';
-  if(S.inv){giveInvite();S.inv=null;msg='註冊成功，送你一張好友邀請禮 50 元券'}
+  if(S.inv){const k=S.inv.split('.')[1];if(live(k)){giveInvite(k);S.invj[k]=(S.invj[k]||0)+1;S.shop=k;S.view='shop';msg='註冊成功，送你一張「'+SHOPS[k].name+'」50 元券'}S.inv=null}
   if(S.scanFrom){const k=S.scanFrom,c=live(k)&&S.coupons.find(x=>x.shop===k&&x.left>0);S.joins[k]=(S.joins[k]||0)+1;S.shop=k;S.view='shop';S.back=null;if(c){c.left--;S.mine.push({code:mkCode(k),cid:c.id,shop:k,title:c.title,amt:c.amt,pct:c.pct,min:c.min,used:false,at:now()});msg='加入成功，新客券已經放進「我的券」'}S.scanFrom=null}
   else if(S.back){S.shop=S.back;S.back=null;S.view='shop'}save();render();toast(msg);return}
  if(t.id==='logout'){S.user=null;save();render();return}
  if(t.id==='rsend'){const x=S.spend[S.rv],txt=$('rt').value.trim();if(!txt){toast('寫一句話再送出');return}S.reviews.push({shop:x.shop,star:+$('rs').value,text:txt,user:S.user.name,at:now()});x.rv=true;S.rv=null;save();render();toast('謝謝！評價會出現在店家頁');return}
- if(t.id==='fakeinv'){giveInvite();S.invited=(S.invited||0)+1;save();render();toast('朋友註冊了，你也拿到一張 50 元券');return}
+ if(t.id==='fakeinv'){giveInvite(S.ivs);S.invj[S.ivs]=(S.invj[S.ivs]||0)+1;S.invited=(S.invited||0)+1;save();render();toast('朋友註冊了，你也拿到一張 50 元券');return}
  if(t.id==='fakescan')return scan(S.bizShop||'elle');
  if(t.id==='cpurl'){const u=t.previousElementSibling.textContent;navigator.clipboard.writeText(u).then(()=>toast('已複製'),()=>toast('請長按網址複製'));return}
  if(t.id==='redeem'){
@@ -273,12 +273,13 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='bs'){S.bizShop=e.target.value;save();render()}
+ if(e.target.id==='ivs'){S.ivs=e.target.value;save();render()}
  if(e.target.dataset.paid){S.paid[e.target.dataset.paid]=e.target.checked;save();render();toast(e.target.checked?'已開通，店家頁會出現折扣券':'已關閉，店家頁不再顯示券')}
 });
 document.addEventListener('input',e=>{if(e.target.id==='code'){const v=e.target.value,p=e.target.selectionStart;render();const c=$('code');c.value=v;c.focus();c.setSelectionRange(p,p)}});
 function route(){const h=location.hash;if(h.startsWith('#scan-')&&SHOPS[h.slice(6)]){history.replaceState(null,'',location.pathname);scan(h.slice(6))}
  else if(h.startsWith('#inv-')){history.replaceState(null,'',location.pathname);if(!S.user){S.inv=h.slice(5);S.role='c';S.view='me';save()}}
- render();if(S.inv&&!S.user)toast('朋友邀請你！註冊就送 50 元券')}
+ render();if(S.inv&&!S.user){const n=(SHOPS[S.inv.split('.')[1]]||{}).name;toast(n?'朋友邀請你去「'+n+'」！註冊就送 50 元券':'這個邀請連結是舊的，請朋友重新傳一次')}}
 addEventListener('hashchange',route);route();
 }
 </script></body></html>
