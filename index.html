@@ -80,6 +80,8 @@ nav.dock button[aria-current=page]{color:var(--hot)}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#151A23;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .err{color:var(--hot);font-weight:700;font-size:14px;margin-top:6px}
+.pkrow{display:flex;justify-content:space-between;width:100%;min-height:48px;margin-top:12px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:700;align-items:center}.pkrow span:last-child{color:var(--hot)}
+.pk{margin-top:8px}.pki{display:grid;grid-template-columns:64px minmax(0,1fr) 24px;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit}.pki b{display:block}.pki.on{border-color:var(--hot);border-width:2px}.pki .v{color:var(--hot);text-align:center}.pki .ck{color:var(--hot);font-weight:800}.pki.off{opacity:.55}
 .rk{width:36px;height:36px;border-radius:50%;background:var(--sun);color:#151A23;font-weight:900;display:grid;place-items:center;font-size:17px}
 .item[data-shop]{grid-template-columns:36px minmax(0,1fr) auto}
 .bdg{display:inline-block;background:var(--sun);color:#151A23;font-size:12.5px;font-weight:900;border-radius:6px;padding:1px 8px;margin-top:4px}
@@ -171,7 +173,12 @@ function vShop(){
  const k=S.shop,s=SHOPS[k],cs=live(k)?S.coupons.filter(c=>c.shop===k):[];
  const lines=s.items.filter(i=>S.cart[i.id]).map(i=>({...i,q:S.cart[i.id]}));
  const sub=lines.reduce((a,i)=>a+i.p*i.q,0);
- const code=($('code')||{}).value||'';
+ if(S.pkFor!==k){S.pk=null;S.pkFor=k;S.pko=false}
+ const busy=c=>S.orders.some(o=>o.code===c&&o.st==='待確認');
+ const ms=S.user?S.mine.filter(m=>(m.shop===k||m.shop==='any')&&!m.used):[];
+ const why=m=>busy(m.code)?'已用在另一筆待確認的訂單':!sub?'先選商品':sub<m.min?`再買 ${nt(m.min-sub)} 就能用`:'';
+ const ok=ms.filter(m=>!why(m)).sort((a,b)=>off(b,sub)-off(a,sub)),no=ms.filter(m=>why(m));
+ const code=S.pk===null?(ok[0]?ok[0].code:''):S.pk;
  const r=code?check(code,k,sub):null,note=($('note')||{}).value||'';
  return `<button class="btn s" data-go="home">‹ 回店家列表</button>
  <div class="hero" style="margin-top:10px"><img src="${s.hero}" alt=""><div><img class="lg" src="${s.logo}" alt=""><span><h2>${s.name}</h2><span>${s.area}</span></span><button class="heart" data-save="${k}" style="margin-left:auto;color:#fff" aria-label="收藏">${S.saved.includes(k)?'♥':'♡'}</button></div></div>
@@ -179,7 +186,9 @@ function vShop(){
  <div class="row" style="flex-wrap:wrap;margin-bottom:4px">${badge(k)?`<span class="bdg">${badge(k)}</span>`:''}<a class="btn s lnk" href="${lineShare(s.name+'｜在台灣店家地圖領優惠券 '+base()+'#scan-'+k)}" target="_blank" rel="noopener" style="margin-left:auto">分享到 LINE</a></div>
  <h2 class="sec">折扣券</h2>${cs.length?cs.map(c=>{const got=S.mine.some(m=>m.cid===c.id&&!m.used);return `<div class="cp"><div class="v">${cv(c)}</div><div class="t"><b>${esc(c.title)}</b><span class="mute">${c.min?`滿 ${nt(c.min)} 可用・`:''}剩 ${c.left} 張</span></div><div class="a"><button class="btn" data-claim="${c.id}" ${got||c.left<1?'disabled':''}>${got?'已領':'領取'}</button></div></div>`}).join(''):`<p class="card mute">這家店目前沒有折扣券。</p>`}
  <h2 class="sec">線上訂購</h2><div class="card">${s.items.map(i=>`<div class="item"><img src="${i.img}" alt=""><div><b>${i.n}</b><div class="mute">${nt(i.p)}</div></div><div class="qty"><button data-q="${i.id}" data-d="-1" aria-label="少一份">−</button><span>${S.cart[i.id]||0}</span><button data-q="${i.id}" data-d="1" aria-label="多一份">＋</button></div></div>`).join('')}
- <label for="code">折扣碼</label><div class="row"><input id="code" value="${esc(code)}" placeholder="例如 EL-AB12" autocomplete="off">${S.user&&S.mine.some(m=>m.shop===k&&!m.used)?`<button class="btn s" id="pick" style="flex:none">帶入我的券</button>`:''}</div>
+ ${ms.length?`<button class="pkrow" id="pick" aria-expanded="${!!S.pko}"><span>優惠券</span><span>${r&&r.d?(S.pk===null?'已選最優惠 ':'')+'−'+nt(r.d):ok.length?ok.length+' 張可用':!sub?'先選商品':'再加點就能用'} ›</span></button>
+ ${S.pko?`<div class="pk">${ok.map(m=>`<button class="pki${m.code===code?' on':''}" data-use="${m.code}"><span class="v">${cv(m)}</span><span><b>${esc(m.title)}</b><span class="mute">${m.min?'滿 '+nt(m.min)+' 可用・':''}這筆折 ${nt(Math.min(off(m,sub),sub))}</span></span><span class="ck">${m.code===code?'✓':''}</span></button>`).join('')}<button class="pki${code?'':' on'}" data-use=""><span></span><span><b>不使用優惠券</b><span class="mute">留到下次</span></span><span class="ck">${code?'':'✓'}</span></button>${no.length?`<p class="mute" style="margin:10px 4px 4px">這筆不能用（${no.length}）</p>${no.map(m=>`<div class="pki off"><span class="v">${cv(m)}</span><span><b>${esc(m.title)}</b><span class="err" style="margin:0">${why(m)}</span></span><span></span></div>`).join('')}`:''}</div>`:''}`:''}
+ <label for="code">${ms.length?'或輸入折扣碼':'折扣碼'}</label><input id="code" value="${esc(code)}" placeholder="例如 EL-AB12" autocomplete="off">
  ${r&&r.e?`<p class="err">${r.e}</p>`:''}
  <div class="sum"><span>小計</span><span>${nt(sub)}</span><span>折扣</span><span>${r&&r.d?'−'+nt(r.d):'—'}</span><span><b>應付</b></span><span class="tot">${nt(sub-(r&&r.d||0))}</span></div>
  <label for="note">取貨／預約時間</label><input id="note" value="${esc(note)}" placeholder="例如 明天下午 3 點">
@@ -246,13 +255,14 @@ document.addEventListener('click',e=>{
  if(d.tab){S.tab=d.tab;save();render();return}
  if(d.q){S.cart[d.q]=Math.max(0,(S.cart[d.q]||0)+ +d.d);render();return}
  if(d.done){const o=S.orders.find(x=>x.id===d.done);o.st='已完成';const m=o.code&&S.mine.find(x=>x.code===o.code);if(m){m.used=true;m.usedAt=now()}addSpend(o.shop,o.pay,'線上訂單',o.code);save();render();toast('訂單完成，已算進客人累積消費');return}
- if(t.id==='pick'){const m=S.mine.find(x=>x.shop===S.shop&&!x.used);$('code').value=m.code;render();return}
+ if(t.closest('#pick')){S.pko=!S.pko;render();return}
+ const u=t.closest('[data-use]');if(u){S.pk=u.dataset.use;S.pko=false;render();toast(S.pk?'已換成這張券':'這筆不使用優惠券');return}
  if(t.id==='order'){
   if(!S.user){S.back=S.shop;go('me');toast('先登入會員才能下單');return}
   const s=SHOPS[S.shop],lines=s.items.filter(i=>S.cart[i.id]),sub=lines.reduce((a,i)=>a+i.p*S.cart[i.id],0),code=$('code').value.trim().toUpperCase();
   let dd=0;if(code){const r=check(code,S.shop,sub);if(r.e){toast(r.e);return}dd=r.d;if(S.orders.some(o=>o.code===code&&o.st==='待確認')){toast('這張券已經用在另一筆訂單');return}}
   S.orders.push({id:'o'+S.seq++,shop:S.shop,desc:lines.map(i=>i.n+'×'+S.cart[i.id]).join('、'),pay:sub-dd,code:code||'',note:$('note').value.trim(),user:S.user.name,st:'待確認',at:now()});
-  S.cart={};save();render();toast('訂單送出了，等店家確認');return}
+  S.cart={};S.pk=null;save();render();toast('訂單送出了，等店家確認');return}
  if(t.id==='login'){const ph=$('ph').value.replace(/\D/g,''),nm=$('nm').value.trim();if(!/^09\d{8}$/.test(ph)){$('lerr').textContent='手機號碼要是 09 開頭的 10 碼';return}S.user={phone:ph.slice(0,4)+'-'+ph.slice(4,7)+'-'+ph.slice(7),name:nm||'會員'};S.user.code=ph.slice(-4)+Math.random().toString(36).slice(2,4).toUpperCase();
   let msg='登入成功';
   if(S.inv){const k=S.inv.split('.')[1];if(live(k)){giveInvite(k);S.invj[k]=(S.invj[k]||0)+1;S.shop=k;S.view='shop';msg='註冊成功，送你一張「'+SHOPS[k].name+'」50 元券'}S.inv=null}
@@ -276,7 +286,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='ivs'){S.ivs=e.target.value;save();render()}
  if(e.target.dataset.paid){S.paid[e.target.dataset.paid]=e.target.checked;save();render();toast(e.target.checked?'已開通，店家頁會出現折扣券':'已關閉，店家頁不再顯示券')}
 });
-document.addEventListener('input',e=>{if(e.target.id==='code'){const v=e.target.value,p=e.target.selectionStart;render();const c=$('code');c.value=v;c.focus();c.setSelectionRange(p,p)}});
+document.addEventListener('input',e=>{if(e.target.id==='code'){const v=e.target.value,p=e.target.selectionStart;S.pk=v.trim().toUpperCase();render();const c=$('code');c.value=v;c.focus();c.setSelectionRange(p,p)}});
 function route(){const h=location.hash;if(h.startsWith('#scan-')&&SHOPS[h.slice(6)]){history.replaceState(null,'',location.pathname);scan(h.slice(6))}
  else if(h.startsWith('#inv-')){history.replaceState(null,'',location.pathname);if(!S.user){S.inv=h.slice(5);S.role='c';S.view='me';save()}}
  render();if(S.inv&&!S.user){const n=(SHOPS[S.inv.split('.')[1]]||{}).name;toast(n?'朋友邀請你去「'+n+'」！註冊就送 50 元券':'這個邀請連結是舊的，請朋友重新傳一次')}}
