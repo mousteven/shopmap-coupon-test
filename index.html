@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHOP MAP 折扣券與會員（測試版）</title>
+<meta name="claude:search" content="台灣店家地圖的折扣券與會員專區測試版，參考大眾點評、美團的做法。客人在店家頁領券、下單時用折扣碼，會員專區有口袋店家、我的券、每家累積消費與消費紀錄；店家端可以核銷折扣碼、記消費金額、確認訂單；平台端管理哪些店家付費開券。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F6F9,#0f1622);--card:light-dark(#fff,#18212f);--ink:light-dark(#151A23,#eef1f6);--mute:light-dark(#697386,#9aa5b8);--line:light-dark(#E3E7EE,#2a3546);--navy:#142B4A;--hot:#F0442E;--sun:#FFC83D;--ok:#0f9d58}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.test{background:var(--sun);color:#151A23;font-size:13px;font-weight:700;text-align:center;padding:6px 12px}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header b{font-weight:900;font-size:17px}
+header small{opacity:.7;font-size:13px}
+.role{margin-left:auto;display:flex;background:rgba(255,255,255,.12);border-radius:99px;padding:3px}
+.role button{border:0;background:none;color:#fff;padding:6px 12px;border-radius:99px;font-size:14px;font-weight:700;min-height:36px}
+.role button[aria-pressed=true]{background:#fff;color:var(--navy)}
+main{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.sec{font-size:20px;font-weight:900;margin:18px 2px 10px}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;align-items:center;gap:10px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;background:var(--hot);color:#fff}
+.btn.s{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.g{background:var(--ok)}
+.btn:disabled{opacity:.45;cursor:default}
+input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+.shop{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;cursor:pointer}
+.shop img{width:110px;height:84px;object-fit:cover;border-radius:12px}
+.shop h3{font-size:17px}
+.heart{border:0;background:none;font-size:22px;min-width:44px;min-height:44px;color:var(--hot)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;color:var(--hot);border:1px solid var(--hot);border-radius:6px;padding:0 6px;margin:4px 4px 0 0}
+.hero{position:relative;border-radius:16px;overflow:hidden;margin-bottom:12px}
+.hero img{width:100%;height:220px;object-fit:cover;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;display:flex;align-items:end;gap:10px}
+.hero h2{font-size:24px;font-weight:900;line-height:1.15}
+.hero .lg{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.cp{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;border-radius:14px;overflow:hidden;background:light-dark(#fff3f1,#2a1a1a);border:1px dashed var(--hot);margin-bottom:10px}
+.cp .v{background:var(--hot);color:#fff;text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:10px 4px}
+.cp .v b{font-size:24px;font-weight:900;line-height:1}
+.cp .v small{font-size:12px}
+.cp .t{padding:10px 12px}
+.cp .t b{display:block}
+.cp .a{padding-right:12px}
+.cp.used{filter:grayscale(1);opacity:.6}
+.code{font:900 20px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--hot)}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:900}
+.qty span{width:24px;text-align:center;font-weight:700}
+.sum{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:10px;font-size:15px}
+.sum .tot{font-size:20px;font-weight:900;color:var(--hot)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 14px;min-height:40px;font-weight:700;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--hot)}
+.big{font-size:28px;font-weight:900}
+.log{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.log:first-child{border-top:0}
+.log .amt{font-weight:900;text-align:right}
+.st{font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--line)}
+.st.w{background:var(--sun);color:#151A23}.st.d{background:var(--ok);color:#fff}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:24px;font-weight:900}
+.sw{appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;border:0;min-height:0;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked{background:var(--ok)}.sw:checked::after{left:25px}
+nav.dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:5}
+nav.dock button{flex:1;border:0;background:none;color:var(--mute);min-height:60px;font-weight:700;font-size:14px}
+nav.dock button[aria-current=page]{color:var(--hot)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#151A23;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.err{color:var(--hot);font-weight:700;font-size:14px;margin-top:6px}
+.help{background:light-dark(#eef3ff,#16233a);border-color:light-dark(#cfdcff,#2a3c5e)}
+.help ol{margin:6px 0 0;padding-left:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="test">測試版：店家、商品、價格、券都是測試用的資料，不會真的下單或收費</div>
+<header><span><b>台灣店家地圖</b> <small>SHOP MAP</small></span>
+<div class="role" id="role"><button data-r="c">客人</button><button data-r="b">店家</button><button data-r="p">平台</button></div></header>
+<main id="app"></main>
+<nav class="dock" id="dock"></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const SHOPS={
+ elle:{name:'艾莉髮妝美學',area:'台中 北區',cat:'美容',logo:'img/el_logo.jpg',hero:'img/el_hero.jpg',
+  items:[{id:'e1',n:'約會妝',p:1200,img:'img/el_hero.jpg'},{id:'e2',n:'霧眉',p:4800,img:'img/el_brow.jpg'},{id:'e3',n:'新秘髮型',p:1800,img:'img/el_curl.jpg'}]},
+ chux:{name:'初享甜品店',area:'台中 西區',cat:'甜點',logo:'img/cx_logo.jpg',hero:'img/cx_hero.jpg',
+  items:[{id:'c1',n:'熊熊雞蛋糕',p:60,img:'img/cx_hero.jpg'},{id:'c2',n:'巴斯克蛋糕 6 吋',p:520,img:'img/cx_basque.jpg'},{id:'c3',n:'手工餅乾',p:150,img:'img/cx_cookie.jpg'}]},
+ band:{name:'板凳麵',area:'新北 板橋',cat:'小吃',logo:'img/bd_logo.jpg',hero:'img/bd_hero.jpg',
+  items:[{id:'b1',n:'招牌牛肉麵',p:180,img:'img/bd_hero.jpg'},{id:'b2',n:'板凳乾麵',p:70,img:'img/bd_dry.jpg'},{id:'b3',n:'牛肉捲餅',p:110,img:'img/bd_roll.jpg'}]}};
+const REWARD={every:1000,val:100}; // 每家店累積滿 1000 送 100 元券
+const START=()=>({role:'c',view:'home',shop:null,tab:'cp',user:null,saved:[],cart:{},
+ paid:{elle:true,chux:true,band:false},
+ coupons:[
+  {id:'k1',shop:'elle',title:'新客折 200',amt:200,min:1000,left:30},
+  {id:'k2',shop:'elle',title:'霧眉 9 折',pct:10,min:3000,left:10},
+  {id:'k3',shop:'chux',title:'滿 300 折 50',amt:50,min:300,left:50},
+  {id:'k4',shop:'band',title:'滿 200 折 20',amt:20,min:200,left:99}],
+ mine:[],orders:[],spend:[],seq:1});
+const KEY='smproto1';
+let S;try{S=JSON.parse(localStorage[KEY])}catch(e){}
+if(!S||!S.coupons)S=START();
+const save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nt=n=>'NT$'+Math.round(n).toLocaleString('en-US');
+const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+const cv=c=>c.amt?`<b>${c.amt}</b><small>元</small>`:`<b>${10-c.pct/10}</b><small>折</small>`;
+const off=(c,sub)=>c.amt?c.amt:Math.round(sub*c.pct/100);
+const shopTotal=k=>S.spend.filter(x=>x.shop===k).reduce((a,x)=>a+x.amt,0);
+const mkCode=k=>k.slice(0,2).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+const live=k=>S.paid[k]; // 平台開通（店家有付費）才顯示券
+
+function addSpend(shop,amt,src,code){
+ const before=shopTotal(shop);S.spend.push({shop,amt,src,code,at:now()});
+ const n=Math.floor((before+amt)/REWARD.every)-Math.floor(before/REWARD.every);
+ for(let i=0;i<n;i++){S.mine.push({code:mkCode(shop),cid:'reward',shop,title:`累積回饋 ${REWARD.val} 元`,amt:REWARD.val,min:0,used:false,at:now()});}
+ if(n)toast(`累積滿 ${nt(REWARD.every)}，送你 ${n} 張 ${REWARD.val} 元券`);
+}
+function claim(cid){
+ if(!S.user){S.back=S.shop;go('me');toast('先登入會員才能領券');return}
+ const c=S.coupons.find(x=>x.id===cid);
+ if(S.mine.some(m=>m.cid===cid&&!m.used)){toast('這張你已經領過了');return}
+ if(c.left<1){toast('這張已經被領完了');return}
+ c.left--;S.mine.push({code:mkCode(c.shop),cid,shop:c.shop,title:c.title,amt:c.amt,pct:c.pct,min:c.min,used:false,at:now()});
+ save();render();toast('領到了！到「我的券」看折扣碼');
+}
+function check(code,shop,sub){
+ const m=S.mine.find(x=>x.code===code.trim().toUpperCase());
+ if(!m)return{e:'查不到這組折扣碼'};
+ if(m.shop!==shop)return{e:'這張券不是這家店的'};
+ if(m.used)return{e:'這張券已經用過了'};
+ if(sub<m.min)return{e:`要滿 ${nt(m.min)} 才能用`};
+ return{m,d:Math.min(off(m,sub),sub)};
+}
+
+/* ---------- 客人 ---------- */
+function vHome(){
+ return `<div class="card help"><b>怎麼測（客人）</b><ol><li>到「會員」用手機號登入（隨便打，不會發簡訊）</li><li>點一家店 → 領券 → 選商品，輸入折扣碼下單</li><li>上面切到「店家」，確認訂單或輸入折扣碼核銷</li><li>切回「客人」→「會員」看累積消費和紀錄</li></ol></div>
+ <h2 class="sec">附近好店</h2>`+Object.entries(SHOPS).map(([k,s])=>{
+  const cs=live(k)?S.coupons.filter(c=>c.shop===k&&c.left>0):[];
+  return `<div class="card"><div class="shop" data-shop="${k}"><img src="${s.hero}" alt=""><div><div class="row"><h3>${s.name}</h3><button class="heart" data-save="${k}" aria-label="收藏${s.name}">${S.saved.includes(k)?'♥':'♡'}</button></div><p class="mute">${s.area}・${s.cat}</p><div>${cs.map(c=>`<span class="tag">${esc(c.title)}</span>`).join('')}</div></div></div></div>`}).join('');
+}
+function vShop(){
+ const k=S.shop,s=SHOPS[k],cs=live(k)?S.coupons.filter(c=>c.shop===k):[];
+ const lines=s.items.filter(i=>S.cart[i.id]).map(i=>({...i,q:S.cart[i.id]}));
+ const sub=lines.reduce((a,i)=>a+i.p*i.q,0);
+ const code=($('code')||{}).value||'';
+ const r=code?check(code,k,sub):null,note=($('note')||{}).value||'';
+ return `<button class="btn s" data-go="home">‹ 回店家列表</button>
+ <div class="hero" style="margin-top:10px"><img src="${s.hero}" alt=""><div><img class="lg" src="${s.logo}" alt=""><span><h2>${s.name}</h2><span>${s.area}</span></span><button class="heart" data-save="${k}" style="margin-left:auto;color:#fff" aria-label="收藏">${S.saved.includes(k)?'♥':'♡'}</button></div></div>
+ <h2 class="sec">折扣券</h2>${cs.length?cs.map(c=>{const got=S.mine.some(m=>m.cid===c.id&&!m.used);return `<div class="cp"><div class="v">${cv(c)}</div><div class="t"><b>${esc(c.title)}</b><span class="mute">${c.min?`滿 ${nt(c.min)} 可用・`:''}剩 ${c.left} 張</span></div><div class="a"><button class="btn" data-claim="${c.id}" ${got||c.left<1?'disabled':''}>${got?'已領':'領取'}</button></div></div>`}).join(''):`<p class="card mute">這家店目前沒有折扣券。</p>`}
+ <h2 class="sec">線上訂購</h2><div class="card">${s.items.map(i=>`<div class="item"><img src="${i.img}" alt=""><div><b>${i.n}</b><div class="mute">${nt(i.p)}</div></div><div class="qty"><button data-q="${i.id}" data-d="-1" aria-label="少一份">−</button><span>${S.cart[i.id]||0}</span><button data-q="${i.id}" data-d="1" aria-label="多一份">＋</button></div></div>`).join('')}
+ <label for="code">折扣碼</label><div class="row"><input id="code" value="${esc(code)}" placeholder="例如 EL-AB12" autocomplete="off">${S.user&&S.mine.some(m=>m.shop===k&&!m.used)?`<button class="btn s" id="pick" style="flex:none">帶入我的券</button>`:''}</div>
+ ${r&&r.e?`<p class="err">${r.e}</p>`:''}
+ <div class="sum"><span>小計</span><span>${nt(sub)}</span><span>折扣</span><span>${r&&r.d?'−'+nt(r.d):'—'}</span><span><b>應付</b></span><span class="tot">${nt(sub-(r&&r.d||0))}</span></div>
+ <label for="note">取貨／預約時間</label><input id="note" value="${esc(note)}" placeholder="例如 明天下午 3 點">
+ <button class="btn" id="order" style="width:100%;margin-top:12px" ${sub?'':'disabled'}>送出訂單</button>
+ <p class="mute" style="margin-top:8px">送出後店家確認並完成，才會算進累積消費。</p></div>`;
+}
+function vMe(){
+ if(!S.user)return `<h2 class="sec">會員登入</h2><div class="card"><p class="mute">測試版只要打手機號碼和暱稱，不會發驗證簡訊。</p><label for="ph">手機號碼</label><input id="ph" inputmode="tel" placeholder="0912345678"><label for="nm">暱稱</label><input id="nm" placeholder="小明"><p class="err" id="lerr"></p><button class="btn" id="login" style="width:100%;margin-top:10px">註冊／登入</button></div>`;
+ const T={cp:'我的券',sv:'口袋店家',sp:'累積消費',lg:'消費紀錄'};
+ let body='';
+ if(S.tab==='cp'){const a=S.mine.slice().reverse();body=a.length?a.map(m=>`<div class="cp ${m.used?'used':''}"><div class="v">${cv(m)}</div><div class="t"><b>${SHOPS[m.shop].name}・${esc(m.title)}</b><span class="code">${m.code}</span><div class="mute">${m.used?'已使用 '+m.usedAt:(m.min?`滿 ${nt(m.min)} 可用`:'不限金額')}</div></div><div class="a"></div></div>`).join(''):`<p class="card mute">還沒有券，去店家頁領一張吧。</p>`}
+ if(S.tab==='sv')body=S.saved.length?S.saved.map(k=>`<div class="card"><div class="shop" data-shop="${k}"><img src="${SHOPS[k].hero}" alt=""><div><h3>${SHOPS[k].name}</h3><p class="mute">${SHOPS[k].area}・累積 ${nt(shopTotal(k))}</p></div></div></div>`).join(''):`<p class="card mute">在店家旁邊按 ♡ 就會收進口袋。</p>`;
+ if(S.tab==='sp')body=`<p class="mute" style="margin:0 2px 8px">每家店累積滿 ${nt(REWARD.every)} 自動送 ${REWARD.val} 元券</p>`+Object.entries(SHOPS).map(([k,s])=>{const t=shopTotal(k),p=t%REWARD.every;return `<div class="card"><div class="row"><b>${s.name}</b><span class="big" style="margin-left:auto">${nt(t)}</span></div><div class="bar"><i style="width:${p/REWARD.every*100}%"></i></div><p class="mute">再 ${nt(REWARD.every-p)} 送一張 ${REWARD.val} 元券</p></div>`}).join('');
+ if(S.tab==='lg'){const a=S.spend.slice().reverse(),o=S.orders.filter(x=>x.st==='待確認').reverse();body=`<div class="card">${o.map(x=>`<div class="log"><span><b>${SHOPS[x.shop].name}</b> <span class="st w">待店家確認</span><br><span class="mute">${x.at}・${esc(x.desc)}</span></span><span class="amt">${nt(x.pay)}</span></div>`).join('')}${a.map(x=>`<div class="log"><span><b>${SHOPS[x.shop].name}</b> <span class="st d">${x.src}</span><br><span class="mute">${x.at}${x.code?'・用券 '+x.code:''}</span></span><span class="amt">${nt(x.amt)}</span></div>`).join('')}${!a.length&&!o.length?'<p class="mute">還沒有消費紀錄。</p>':''}</div>`}
+ return `<div class="card row"><span><b style="font-size:18px">${esc(S.user.name)}</b><br><span class="mute">${esc(S.user.phone)}</span></span><span style="margin-left:auto;text-align:right"><span class="mute">全部累積</span><br><b class="big">${nt(S.spend.reduce((a,x)=>a+x.amt,0))}</b></span></div>
+ <div class="tabs">${Object.entries(T).map(([k,t])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${t}</button>`).join('')}</div>${body}
+ <button class="btn s" id="logout" style="margin-top:6px">登出</button>`;
+}
+/* ---------- 店家 ---------- */
+function vBiz(){
+ const k=S.bizShop||'elle',s=SHOPS[k],o=S.orders.filter(x=>x.shop===k).reverse();
+ const mine=S.coupons.filter(c=>c.shop===k);
+ return `<div class="card help"><b>店家端</b>：客人到店出示折扣碼，在這裡輸入碼和這次消費金額，就會扣掉折扣、算進客人的累積消費。</div>
+ <label for="bs">我是哪一家店</label><select id="bs">${Object.entries(SHOPS).map(([x,v])=>`<option value="${x}" ${x===k?'selected':''}>${v.name}</option>`).join('')}</select>
+ <h2 class="sec">到店核銷</h2><div class="card"><label for="rc">客人的折扣碼（沒有券就空著）</label><input id="rc" autocomplete="off" placeholder="EL-AB12"><label for="ra">這次消費金額</label><input id="ra" inputmode="numeric" placeholder="1500"><p class="err" id="rerr"></p><button class="btn g" id="redeem" style="width:100%;margin-top:10px">核銷並記錄消費</button></div>
+ <h2 class="sec">線上訂單</h2><div class="card">${o.length?o.map(x=>`<div class="log"><span><b>${esc(x.desc)}</b> <span class="st ${x.st==='待確認'?'w':'d'}">${x.st}</span><br><span class="mute">${x.at}・${esc(x.user)}${x.code?'・用券 '+x.code:''}${x.note?'・'+esc(x.note):''}</span></span><span>${nt(x.pay)}<br>${x.st==='待確認'?`<button class="btn g" data-done="${x.id}" style="min-height:36px;margin-top:4px">完成</button>`:''}</span></div>`).join(''):'<p class="mute">還沒有訂單。</p>'}</div>
+ <h2 class="sec">我的折扣券</h2>${S.paid[k]?mine.map(c=>`<div class="cp"><div class="v">${cv(c)}</div><div class="t"><b>${esc(c.title)}</b><span class="mute">已領 ${S.mine.filter(m=>m.cid===c.id).length}・已用 ${S.mine.filter(m=>m.cid===c.id&&m.used).length}・剩 ${c.left}</span></div><div class="a"></div></div>`).join('')+`<div class="card"><b>新增一張券</b><label for="nt">券名</label><input id="nt" placeholder="平日下午茶折 30"><div class="row"><span style="flex:1"><label for="na">折多少元</label><input id="na" inputmode="numeric" placeholder="30"></span><span style="flex:1"><label for="nmn">滿多少可用</label><input id="nmn" inputmode="numeric" placeholder="300"></span><span style="flex:1"><label for="nl">發幾張</label><input id="nl" inputmode="numeric" placeholder="50"></span></div><button class="btn" id="addc" style="width:100%;margin-top:10px">上架</button></div>`:`<div class="card"><b>還沒開通折扣券</b><p class="mute">開通後才能在店家頁放券。請找平台開通（正式版會在這裡付費）。</p></div>`}`;
+}
+/* ---------- 平台 ---------- */
+function vPlat(){
+ const n=S.mine.length,u=S.mine.filter(m=>m.used).length,t=S.spend.reduce((a,x)=>a+x.amt,0);
+ return `<div class="card help"><b>平台端</b>：店家付費後在這裡開通，他的頁面才會出現折扣券。</div>
+ <div class="kpi"><div><b>${n}</b><span class="mute">券被領</span></div><div><b>${u}</b><span class="mute">已核銷</span></div><div><b>${nt(t)}</b><span class="mute">帶來消費</span></div></div>
+ <h2 class="sec">店家開通</h2>`+Object.entries(SHOPS).map(([k,s])=>`<div class="card row"><img src="${s.logo}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><span><b>${s.name}</b><br><span class="mute">券 ${S.coupons.filter(c=>c.shop===k).length} 張・累積 ${nt(shopTotal(k))}</span></span><label style="margin:0 0 0 auto" class="row"><span class="mute">${S.paid[k]?'已開通':'未開通'}</span><input type="checkbox" class="sw" data-paid="${k}" ${S.paid[k]?'checked':''} aria-label="${s.name}開通折扣券"></label></div>`).join('')+
+ `<button class="btn s" id="reset" style="margin-top:10px">清空測試資料重來</button>`;
+}
+
+function go(v){S.view=v;save();render();scrollTo(0,0)}
+function render(){
+ for(const b of $('role').children)b.setAttribute('aria-pressed',b.dataset.r===S.role);
+ const dock=S.role==='c'?[['home','逛店家'],['me','會員']]:[];
+ $('dock').style.display=dock.length?'flex':'none';document.body.style.paddingBottom=dock.length?'76px':'0';
+ $('dock').innerHTML=dock.map(([v,t])=>`<button data-go="${v}" ${(S.view===v||(v==='home'&&S.view==='shop'))?'aria-current="page"':''}>${t}</button>`).join('');
+ $('app').innerHTML=S.role==='b'?vBiz():S.role==='p'?vPlat():S.view==='shop'&&S.shop?vShop():S.view==='me'?vMe():vHome();
+}
+$('role').onclick=e=>{const b=e.target.closest('button');if(b){S.role=b.dataset.r;save();render();scrollTo(0,0)}};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-shop]');if(!t)return;const d=t.dataset;
+ if(d.save){e.stopPropagation();const i=S.saved.indexOf(d.save);i<0?S.saved.push(d.save):S.saved.splice(i,1);save();render();toast(i<0?'收進口袋店家':'已從口袋拿掉');return}
+ if(d.shop){S.shop=d.shop;S.cart={};go('shop');return}
+ if(d.go)return go(d.go);
+ if(d.claim)return claim(d.claim);
+ if(d.tab){S.tab=d.tab;save();render();return}
+ if(d.q){S.cart[d.q]=Math.max(0,(S.cart[d.q]||0)+ +d.d);render();return}
+ if(d.done){const o=S.orders.find(x=>x.id===d.done);o.st='已完成';const m=o.code&&S.mine.find(x=>x.code===o.code);if(m){m.used=true;m.usedAt=now()}addSpend(o.shop,o.pay,'線上訂單',o.code);save();render();toast('訂單完成，已算進客人累積消費');return}
+ if(t.id==='pick'){const m=S.mine.find(x=>x.shop===S.shop&&!x.used);$('code').value=m.code;render();return}
+ if(t.id==='order'){
+  if(!S.user){S.back=S.shop;go('me');toast('先登入會員才能下單');return}
+  const s=SHOPS[S.shop],lines=s.items.filter(i=>S.cart[i.id]),sub=lines.reduce((a,i)=>a+i.p*S.cart[i.id],0),code=$('code').value.trim().toUpperCase();
+  let dd=0;if(code){const r=check(code,S.shop,sub);if(r.e){toast(r.e);return}dd=r.d;if(S.orders.some(o=>o.code===code&&o.st==='待確認')){toast('這張券已經用在另一筆訂單');return}}
+  S.orders.push({id:'o'+S.seq++,shop:S.shop,desc:lines.map(i=>i.n+'×'+S.cart[i.id]).join('、'),pay:sub-dd,code:code||'',note:$('note').value.trim(),user:S.user.name,st:'待確認',at:now()});
+  S.cart={};save();render();toast('訂單送出了，等店家確認');return}
+ if(t.id==='login'){const ph=$('ph').value.replace(/\D/g,''),nm=$('nm').value.trim();if(!/^09\d{8}$/.test(ph)){$('lerr').textContent='手機號碼要是 09 開頭的 10 碼';return}S.user={phone:ph.slice(0,4)+'-'+ph.slice(4,7)+'-'+ph.slice(7),name:nm||'會員'};if(S.back){S.shop=S.back;S.back=null;S.view='shop'}save();render();toast('登入成功');return}
+ if(t.id==='logout'){S.user=null;save();render();return}
+ if(t.id==='redeem'){
+  const k=S.bizShop||'elle',code=$('rc').value.trim(),amt=+$('ra').value.replace(/\D/g,'');
+  if(!amt){$('rerr').textContent='請輸入消費金額';return}
+  let dd=0;if(code){const r=check(code,k,amt);if(r.e){$('rerr').textContent=r.e;return}dd=r.d;r.m.used=true;r.m.usedAt=now()}
+  addSpend(k,amt-dd,'到店消費',code.toUpperCase());save();render();toast(dd?`核銷成功，折 ${nt(dd)}，實收 ${nt(amt-dd)}`:`已記錄消費 ${nt(amt)}`);return}
+ if(t.id==='addc'){const k=S.bizShop||'elle',ti=$('nt').value.trim(),a=+$('na').value,mn=+$('nmn').value||0,l=+$('nl').value||0;if(!ti||!a||!l){toast('券名、金額、張數都要填');return}S.coupons.push({id:'k'+Date.now(),shop:k,title:ti,amt:a,min:mn,left:l});save();render();toast('上架了，客人在店家頁就看得到');return}
+ if(t.id==='reset'){S=START();S.role='p';save();render();toast('已清空');return}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='bs'){S.bizShop=e.target.value;save();render()}
+ if(e.target.dataset.paid){S.paid[e.target.dataset.paid]=e.target.checked;save();render();toast(e.target.checked?'已開通，店家頁會出現折扣券':'已關閉，店家頁不再顯示券')}
+});
+document.addEventListener('input',e=>{if(e.target.id==='code'){const v=e.target.value,p=e.target.selectionStart;render();const c=$('code');c.value=v;c.focus();c.setSelectionRange(p,p)}});
+render();
+}
+</script></body></html>
